@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Félimail · Messagerie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#141414);--card:light-dark(#fff,#1f1f1f);--ink:light-dark(#141414,#efece6);--mute:light-dark(#5d5a55,#a8a39b);--line:light-dark(#d9d4ca,#343434);--red:#d62b1f;--tape:#ffd400;--black:#111}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0 0 .5em}
+.type{font-family:'Special Elite',Courier,monospace}
+.hand{font-family:Caveat,cursive;font-size:1.35em;color:#2747a8}
+button,input,select{font:inherit;font-size:16px}
+button{min-height:44px;padding:0 18px;border:0;border-radius:6px;background:var(--black);color:#fff;font-weight:600;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--tape);outline-offset:2px}
+input,select{min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);width:100%}
+.hidden{display:none!important}
+.msg{min-height:1.5em;margin-top:8px;font-weight:600}
+.msg.ko{color:var(--red)}.msg.ok{color:#1d8a3a}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+</head>
+<body>
+.grid2{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.st{font-size:13px;font-weight:800;padding:4px 10px;border-radius:99px;background:var(--line)}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row input{flex:1 1 200px;width:auto}
+.hinttxt{color:var(--mute);font-style:italic}
+.tt{border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:14px;background:var(--bg)}
+.st.open{color:#fff}.k{display:block;font-size:13px}
+</style>
+</head>
+<body>
+<style>
+.fh{background:#0b6bcb;color:#fff}.fh .wrap{display:flex;align-items:center;gap:12px;padding-top:16px;padding-bottom:16px}
+.fh b{font-size:24px}.fh span{opacity:.8}
+.ff{color:var(--mute);font-size:13px;text-align:center;padding:24px 16px}
+</style>
+<header class="fh"><div class="wrap"><svg width="34" height="34" viewBox="0 0 34 34"><rect x="2" y="7" width="30" height="21" rx="3" fill="#fff"/><path d="M3 9l14 10L31 9" stroke="#0b6bcb" stroke-width="2.5" fill="none"/><path d="M6 7 9 1 12 7M22 7l3-6 3 6" fill="#fff"/></svg><b>Félimail</b><span>La messagerie qui ronronne</span></div></header>
+<style>
+.mail{--m:#0b6bcb;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.mail .bar{background:var(--m);color:#fff;padding:12px 18px;font-weight:800;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.mail .bar button{background:rgba(255,255,255,.18);min-height:36px}
+.mail .in{padding:22px}
+.mlogin{max-width:420px;display:grid;gap:10px}
+.mlogin label{font-weight:600}
+.link{background:none;color:var(--m);text-decoration:underline;padding:0;justify-self:start;min-height:32px;font-weight:600}
+.box2{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);min-height:420px}
+@media(max-width:700px){.box2{grid-template-columns:1fr}}
+.list{border-right:1px solid var(--line)}
+.list button{display:block;width:100%;text-align:left;background:none;color:var(--ink);border-bottom:1px solid var(--line);border-radius:0;padding:12px 16px;font-weight:400;height:auto}
+.list button.on{background:light-dark(#e8f1fb,#16263a)}
+.list b{display:block}.list small{color:var(--mute)}
+.read{padding:20px;white-space:pre-line}
+.read h3{font-size:22px;white-space:normal}
+.read .meta{color:var(--mute);font-size:14px;margin-bottom:16px;white-space:normal}
+.bp{border:2px dashed var(--line);border-radius:10px;padding:14px;margin-top:14px;white-space:normal;display:grid;gap:4px;font-family:'Special Elite',monospace}
+.bp b{font-size:22px;font-family:Archivo,sans-serif}
+</style>
+<main class="wrap" style="padding:28px 16px 60px">
+  <div class="mail"><div class="bar"><span>Félimail</span><button id="mOut" class="hidden">Changer de compte</button></div><div class="in" id="mailIn"></div></div>
+</main>
+<p class="ff">© 2026 Félimail · Conditions d'utilisation · Confidentialité</p>
+<script>
+{
+const N=s=>(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9|]/g,'');
+const H=(s,seed=7)=>{let a=0xdeadbeef^seed,b=0x41c6ce57^seed;for(let i=0,c;i<s.length;i++){c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return (4294967296*(2097151&b)+(a>>>0)).toString(36)};
+const ok=(v,h)=>H(N(v))===h;
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='felimail-v1';let S={};try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+/* ---------- mail ---------- */
+const MAIL={
+ mathilde:{name:'Mathilde',addr:'mathilde@felimail.fr',h:'ejrvkwmvt',msgs:[
+  {f:'R. Rinaldi',d:'Ven. 18 déc., 21:14',s:'Rendez-vous confirmé',b:`Bonjour Mathilde,
+
+C'est noté pour dimanche 20 décembre, 10h.
+Venez avec une caisse de transport bien fermée : elle est très vive, elle risque de s'échapper.
+
+Et comme convenu : discrétion totale. Personne ne doit être au courant avant que ce soit fait.
+
+À dimanche,
+R. Rinaldi`},
+  {f:'Volazur',d:'Sam. 19 déc., 08:02',s:'Votre carte d\'embarquement',b:`Bonjour Mathilde,
+
+Voici votre carte d'embarquement. Bon voyage avec Volazur !`,bp:['Vol VZ 4712','Paris-Orly → Nice','Samedi 19 décembre 2026','Départ 19h40 · Arrivée 21h05','Siège 12A','Option ajoutée : 1 caisse de transport en cabine']},
+  {f:'Animalia',d:'Jeu. 17 déc., 10:30',s:'-20 % sur les arbres à chat 🐾',b:`Votre félin mérite le meilleur !
+Profitez de -20 % sur toute la gamme d'arbres à chat jusqu'au 24 décembre.`}
+ ]},
+ sophie:{name:'Sophie',addr:'sophie@felimail.fr',h:'28ilxnxhpqu',msgs:[
+  {f:'Moi → Maman',d:'Ven. 18 déc., 23:51',s:'GROSSE surprise 🤫',b:`Coucou Maman !
+
+Je te ramène une GROSSE surprise de France. Elle est toute douce, elle pèse dans les 4 kilos et je suis sûre que tu vas craquer.
+
+J'ai même dû payer un supplément bagage tellement elle prend de place 😅
+
+Ne dis rien à personne !!
+Bisous,
+Sophie`},
+  {f:'Vuelos del Sur',d:'Mer. 16 déc., 14:05',s:'Confirmation de réservation',b:`Merci d'avoir choisi Vuelos del Sur.`,bp:['Réservation VDS-88412','Nice → Madrid → Asunción','Dimanche 20 décembre 2026, départ 06h10','Passagère : Sophie','Bagage supplémentaire : 1 × 4,2 kg','« Objet fragile, manipuler avec soin »']},
+  {f:'Lingua',d:'Lun. 14 déc., 09:00',s:'Tu nous manques 😢',b:`Tu n'as pas fait ta leçon d'espagnol depuis 3 jours.
+¡Vamos, Sophie!`}
+ ]}
+};
+let mAcc=null,mForgot=null,mFail=0;
+function renderMail(){
+  const el=$('mailIn');$('mOut').classList.toggle('hidden',!mAcc||!S['mail_'+mAcc]);
+  if(mAcc&&S['mail_'+mAcc]){
+    const A=MAIL[mAcc];
+    el.innerHTML=`<p class="sub" style="margin:0 0 12px">Boîte de réception de <b>${A.addr}</b></p><div class="box2"><div class="list">${A.msgs.map((m,i)=>`<button data-m="${i}"><b>${esc(m.f)}</b>${esc(m.s)}<br><small>${m.d}</small></button>`).join('')}</div><div class="read" id="mRead"><p class="hinttxt">Choisissez un message.</p></div></div>`;
+    return;
+  }
+  if(mForgot){
+    el.innerHTML=`<div class="mlogin"><h3>Récupération du compte ${MAIL[mForgot].addr}</h3><label for="mq">Question de sécurité : prénom de votre frère ou de votre sœur ?</label><input id="mq"><button id="mqGo">Valider</button><div class="msg ko" id="mqMsg"></div><button class="link" id="mBack">Retour</button></div>`;return;
+  }
+  el.innerHTML=`<div class="mlogin"><h3>Connexion</h3><label for="macc">Compte</label><select id="macc"><option value="mathilde">mathilde@felimail.fr</option><option value="sophie">sophie@felimail.fr</option></select><label for="mpw">Mot de passe</label><input id="mpw" type="password"><button id="mGo">Se connecter</button><div class="msg ko" id="mMsg"></div><button class="link" id="mFg">Mot de passe oublié ?</button></div>`;
+}
+$('mailIn').addEventListener('click',e=>{
+  const t=e.target;
+  if(t.id==='mGo'){mFail++;$('mMsg').textContent=mFail>=2?'Mot de passe incorrect. Vous l\'avez peut-être oublié ?':'Mot de passe incorrect.'}
+  if(t.id==='mFg'){mForgot=$('macc').value;renderMail()}
+  if(t.id==='mBack'){mForgot=null;renderMail()}
+  if(t.id==='mqGo'){if(ok($('mq').value,MAIL[mForgot].h)){S['mail_'+mForgot]=1;save();mAcc=mForgot;mForgot=null;renderMail()}else $('mqMsg').textContent='Réponse incorrecte.'}
+  const b=t.closest('[data-m]');
+  if(b){document.querySelectorAll('.list button').forEach(x=>x.classList.toggle('on',x===b));const m=MAIL[mAcc].msgs[b.dataset.m];
+    $('mRead').innerHTML=`<h3>${esc(m.s)}</h3><div class="meta">De : ${esc(m.f)} · ${m.d}</div>${esc(m.b)}${m.bp?`<div class="bp"><b>${esc(m.bp[0])}</b>${m.bp.slice(1).map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}`}
+});
+$('mOut').addEventListener('click',()=>{mAcc=null;mForgot=null;renderMail()});
+renderMail();
+
+}
+</script>
+</body>
+</html>
