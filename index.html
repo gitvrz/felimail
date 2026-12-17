@@ -93,11 +93,9 @@ Voici votre carte d'embarquement. Bon voyage avec Volazur !`,bp:['Vol VZ 4712','
 Profitez de -20 % sur toute la gamme d'arbres à chat jusqu'au 24 décembre.`}
  ]},
  sophie:{name:'Sophie',addr:'sophie@felimail.fr',h:'28ilxnxhpqu',msgs:[
-  {f:'Moi → Maman',d:'Ven. 18 déc., 23:51',s:'GROS cadeau surprise 🤫',b:`Coucou Maman !
+  {f:'Moi → Maman',d:'Ven. 18 déc., 23:51',s:'GROS cadeau 🤫',b:`Coucou Maman !
 
-Je te ramène un GROS cadeau de France. Il est magnifique, il a une sacrée allure, il pèse dans les 4 kilos et tu vas vouloir l'emmener partout avec toi.
-
-J'ai même dû payer un supplément bagage tellement il prend de place 😅
+Je te ramène un GROS cadeau de France. Il est noir et blanc, il pèse dans les 4 kilos avec sa boîte, et je suis sûre que tu vas craquer. J'ai même dû payer un supplément bagage tellement il prend de place 😅
 
 Ne dis rien à personne !!
 Bisous,
@@ -107,7 +105,10 @@ Sophie`},
 ¡Vamos, Sophie!`}
  ]}
 };
-let mAcc=null,mForgot=null,mFail=0;
+let mAcc=null,mForgot=null,mFail=0,mUnk=0;
+const findAcc=()=>{const v=$('macc').value.toLowerCase().replace(/\s/g,'');const k=Object.keys(MAIL).find(k=>MAIL[k].addr===v);
+  if(!k){mUnk++;$('mMsg').textContent=mUnk>=2?'Adresse inconnue. Les adresses des suspects figurent peut-être dans le dossier…':'Adresse inconnue.'}
+  return k};
 function renderMail(){
   const el=$('mailIn');$('mOut').classList.toggle('hidden',!mAcc||!S['mail_'+mAcc]);
   if(mAcc&&S['mail_'+mAcc]){
@@ -118,12 +119,12 @@ function renderMail(){
   if(mForgot){
     el.innerHTML=`<div class="mlogin"><h3>Récupération du compte ${MAIL[mForgot].addr}</h3><label for="mq">Question de sécurité : prénom de votre frère ou de votre sœur ?</label><input id="mq"><button id="mqGo">Valider</button><div class="msg ko" id="mqMsg"></div><button class="link" id="mBack">Retour</button></div>`;return;
   }
-  el.innerHTML=`<div class="mlogin"><h3>Connexion</h3><label for="macc">Compte</label><select id="macc"><option value="mathilde">mathilde@felimail.fr</option><option value="sophie">sophie@felimail.fr</option></select><label for="mpw">Mot de passe</label><input id="mpw" type="password"><button id="mGo">Se connecter</button><div class="msg ko" id="mMsg"></div><button class="link" id="mFg">Mot de passe oublié ?</button></div>`;
+  el.innerHTML=`<div class="mlogin"><h3>Connexion</h3><label for="macc">Adresse e-mail</label><input id="macc" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="prenom@felimail.fr"><label for="mpw">Mot de passe</label><input id="mpw" type="password"><button id="mGo">Se connecter</button><div class="msg ko" id="mMsg"></div><button class="link" id="mFg">Mot de passe oublié ?</button></div>`;
 }
 $('mailIn').addEventListener('click',e=>{
   const t=e.target;
-  if(t.id==='mGo'){mFail++;$('mMsg').textContent=mFail>=2?'Mot de passe incorrect. Vous l\'avez peut-être oublié ?':'Mot de passe incorrect.'}
-  if(t.id==='mFg'){mForgot=$('macc').value;renderMail()}
+  if(t.id==='mGo'&&findAcc()){mFail++;$('mMsg').textContent=mFail>=2?'Mot de passe incorrect. Vous l\'avez peut-être oublié ?':'Mot de passe incorrect.'}
+  if(t.id==='mFg'){const k=findAcc();if(k){mForgot=k;renderMail()}}
   if(t.id==='mBack'){mForgot=null;renderMail()}
   if(t.id==='mqGo'){if(ok($('mq').value,MAIL[mForgot].h)){S['mail_'+mForgot]=1;save();mAcc=mForgot;mForgot=null;renderMail()}else $('mqMsg').textContent='Réponse incorrecte.'}
   const b=t.closest('[data-m]');
