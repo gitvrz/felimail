@@ -106,7 +106,8 @@ Sophie`},
  ]}
 };
 let mAcc=null,mForgot=null,mFail=0,mUnk=0;
-const findAcc=()=>{const v=$('macc').value.toLowerCase().replace(/\s/g,'');const k=Object.keys(MAIL).find(k=>MAIL[k].addr===v);
+const lookAcc=()=>{const v=$('macc').value.toLowerCase().replace(/\s/g,'');return Object.keys(MAIL).find(k=>MAIL[k].addr===v)};
+const findAcc=()=>{const k=lookAcc();
   if(!k){mUnk++;$('mMsg').textContent=mUnk>=2?'Adresse inconnue. Les adresses des suspects figurent peut-être dans le dossier…':'Adresse inconnue.'}
   return k};
 function renderMail(){
@@ -124,7 +125,7 @@ function renderMail(){
 $('mailIn').addEventListener('click',e=>{
   const t=e.target;
   if(t.id==='mGo'&&findAcc()){mFail++;$('mMsg').textContent=mFail>=2?'Mot de passe incorrect. Vous l\'avez peut-être oublié ?':'Mot de passe incorrect.'}
-  if(t.id==='mFg'){const k=findAcc();if(k){mForgot=k;renderMail()}}
+  if(t.id==='mFg'){const k=lookAcc();if(k){mForgot=k;renderMail()}else $('mMsg').textContent='Saisissez d\'abord une adresse Félimail valide.'}
   if(t.id==='mBack'){mForgot=null;renderMail()}
   if(t.id==='mqGo'){if(ok($('mq').value,MAIL[mForgot].h)){S['mail_'+mForgot]=1;save();mAcc=mForgot;mForgot=null;renderMail()}else $('mqMsg').textContent='Réponse incorrecte.'}
   const b=t.closest('[data-m]');
